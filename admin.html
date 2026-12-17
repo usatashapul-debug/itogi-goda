@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Результаты</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex">
+<script>window.__API__ = "https://script.google.com/macros/s/AKfycbxQ_LwBL0565xUacn2HXPO08JPzWrBZOyxS3BUwQNcL71ZZzX6muls5542dUf_Z1paihQ/exec";
+window.__CFG__ = {"title":"Итоги года"};</script>
+<style>
+  :root {
+    --bg: #0d0c0b;
+    --card: #151311;
+    --line: rgba(244, 236, 224, .09);
+    --text: #f4eee5;
+    --muted: #9b9388;
+    --gold: #d8b97f;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); }
+  body {
+    min-height: 100vh; color: var(--text); font-family: var(--sans);
+    background: radial-gradient(70% 40% at 50% -5%, rgba(216, 185, 127, .13), transparent 70%), var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, a { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-decoration: none; }
+
+  .demo {
+    padding: 6px 12px; text-align: center; font-size: 11px; letter-spacing: .04em;
+    color: #17130d; background: var(--gold);
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 48px 32px 64px; }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
+
+  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; padding-bottom: 36px; border-bottom: 1px solid var(--line); }
+  .top h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(44px, 6vw, 68px); line-height: 1; margin-top: 14px; }
+  .stats { display: flex; align-items: flex-end; gap: 28px; }
+  .total { text-align: right; }
+  .total b { display: block; font-family: var(--serif); font-weight: 500; font-size: 68px; line-height: .9; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .total span { font-size: 13px; color: var(--muted); }
+  .live { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); padding-bottom: 4px; white-space: nowrap; }
+  .live i { width: 7px; height: 7px; border-radius: 50%; background: #7fc99a; box-shadow: 0 0 0 0 rgba(127, 201, 154, .6); animation: pulse 2s infinite; }
+  .live.off i { background: #e9a08a; animation: none; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(127, 201, 154, 0); } 100% { box-shadow: 0 0 0 0 rgba(127, 201, 154, 0); } }
+
+  .share { display: flex; align-items: center; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--line); }
+  .qr-thumb { flex: none; width: 104px; height: 104px; padding: 8px; background: #fff; border-radius: 12px; }
+  .qr-thumb img { width: 100%; height: 100%; display: block; }
+  .share-text { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .share-link { font-size: 15px; color: var(--text); word-break: break-all; opacity: .9; }
+  .share-link:hover { color: var(--gold); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .ghost { padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--text); transition: border-color .2s, color .2s; }
+  .ghost:hover { border-color: var(--gold); color: var(--gold); }
+  .ghost.danger:hover, .ghost.danger.armed { border-color: #e9a08a; color: #e9a08a; }
+  .ghost[disabled] { opacity: .6; cursor: default; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; padding-top: 32px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 26px 26px 22px; }
+  .card h3 { font-family: var(--serif); font-weight: 500; font-size: 27px; line-height: 1.1; margin: 10px 0 22px; }
+  .rows { display: flex; flex-direction: column; gap: 14px; }
+  .row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 7px; }
+  .row-name { font-size: 15px; font-weight: 500; }
+  .row-votes { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .track { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .track i { display: block; height: 100%; border-radius: 4px; background: rgba(244, 236, 224, .28); transition: width .6s cubic-bezier(.2, .7, .2, 1); }
+  .row.lead .row-name { color: var(--gold); font-weight: 600; }
+  .row.lead .row-votes { color: var(--gold); }
+  .row.lead .track i { background: var(--gold); }
+  .empty { color: var(--muted); font-size: 14px; }
+  .note { color: var(--muted); font-size: 13px; padding-top: 28px; }
+
+  .overlay {
+    position: fixed; inset: 0; z-index: 10; background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+    text-align: center; cursor: zoom-out; padding: 32px;
+  }
+  .overlay[hidden] { display: none; }
+  .overlay h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(40px, 6vw, 72px); line-height: 1; }
+  .overlay .qr-big { width: min(62vmin, 560px); aspect-ratio: 1; padding: 22px; background: #fff; border-radius: 28px; }
+  .overlay .qr-big img { width: 100%; height: 100%; display: block; }
+  .overlay p { color: var(--muted); font-size: 18px; }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 32px 20px 48px; }
+    .stats { width: 100%; justify-content: space-between; flex-direction: row-reverse; }
+    .total { text-align: left; }
+    .grid { grid-template-columns: 1fr; }
+    .share { align-items: flex-start; }
+    .qr-thumb { width: 88px; height: 88px; }
+  }
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>Демо-режим: случайные голоса для примера</div>
+
+<main class="wrap">
+  <header class="top">
+    <div>
+      <span class="eyebrow">Результаты голосования</span>
+      <h1 id="title"></h1>
+    </div>
+    <div class="stats">
+      <div class="live" id="live"><i></i><span id="updated">загрузка…</span></div>
+      <div class="total"><b id="total">—</b><span id="total-label">голосов</span></div>
+    </div>
+  </header>
+
+  <section class="share" id="share" hidden>
+    <button class="qr-thumb" id="qr-thumb" type="button" title="Показать QR на весь экран"><img id="qr-small" alt="QR-код"></button>
+    <div class="share-text">
+      <span class="eyebrow">Ссылка для голосования</span>
+      <a class="share-link" id="vote-link" target="_blank" rel="noopener"></a>
+      <div class="actions">
+        <button class="ghost" id="copy" type="button">Скопировать ссылку</button>
+        <button class="ghost" id="qr-full" type="button">QR на весь экран</button>
+        <a class="ghost" id="qr-download" target="_blank" rel="noopener">QR для печати</a>
+        <a class="ghost" id="sheet-link" target="_blank" rel="noopener" hidden>Таблица с голосами</a>
+        <button class="ghost danger" id="reset" type="button">Сбросить голоса</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid" id="grid"></section>
+  <p class="note">Обновляется автоматически каждые 15 секунд. С одного телефона учитывается один голос.<br>
+    «Сбросить голоса» переносит текущие голоса на архивный лист таблицы, и все могут проголосовать заново.</p>
+</main>
+
+<div class="overlay" id="overlay" hidden>
+  <span class="eyebrow">Голосование</span>
+  <h2 id="ov-title"></h2>
+  <div class="qr-big"><img id="qr-big" alt="QR-код"></div>
+  <p>Наведите камеру телефона на код</p>
+</div>
+
+<script>
+(function () {
+  // window.__API__ — адрес скрипта, когда админка лежит на отдельном сайте (папка site/)
+  var API = window.__API__ || '';
+  var DEMO = !API && !(window.google && google.script && google.script.run);
+
+  // Конфиг приходит с сервера; ниже — только для предпросмотра на компьютере
+  var CFG = window.__CFG__ || {
+    key: 'demo',
+    title: 'Итоги года',
+    voteUrl: location.href.replace(/admin\.html.*$/, 'vote.html')
+  };
+  if (API) {
+    // Ключ — после # в ссылке админки, ссылка для голосования — главная страница сайта
+    CFG.key = decodeURIComponent(location.hash.slice(1));
+    CFG.voteUrl = location.href.replace(/[#?].*$/, '').replace(/admin(\.html)?$/, '');
+  }
+
+  var DEMO_NOMS = [
+    'Мистер / мисс обаяние',
+    'Генератор хорошего настроения',
+    'Человек «я сейчас всё сделаю»',
+    'Главный мотиватор',
+    'Самый надёжный человек команды',
+    'Самый разговорчивый сотрудник'
+  ];
+  var DEMO_NAMES = ['Алина К.', 'Артём Б.', 'Виктория Л.', 'Дамир А.', 'Екатерина О.', 'Мадина С.', 'Никита К.', 'Сабина Ю.'];
+
+  function $(id) { return document.getElementById(id); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function plural(n, one, few, many) {
+    var m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
+  function qr(url, size) {
+    return 'https://api.qrserver.com/v1/create-qr-code/?size=' + size + 'x' + size + '&margin=0&data=' + encodeURIComponent(url);
+  }
+
+  function demoResults() {
+    var seed = 7;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    var votes = [];
+    for (var v = 0; v < (lsGet('vote:demo-reset') ? 0 : 23); v++) {
+      votes.push(DEMO_NOMS.map(function () { return DEMO_NAMES[Math.floor(Math.pow(rnd(), 1.8) * DEMO_NAMES.length)]; }));
+    }
+    JSON.parse(lsGet('vote:demo-db') || '[]').forEach(function (r) { votes.push(r.picks); });
+    return {
+      total: votes.length,
+      nominations: DEMO_NOMS.map(function (title, i) {
+        var counts = {};
+        DEMO_NAMES.forEach(function (n) { counts[n] = 0; });
+        votes.forEach(function (p) { if (p[i] in counts) counts[p[i]]++; });
+        return {
+          title: title,
+          results: Object.keys(counts).map(function (n) { return { name: n, votes: counts[n] }; })
+            .sort(function (a, b) { return b.votes - a.votes || a.name.localeCompare(b.name, 'ru'); })
+        };
+      })
+    };
+  }
+
+  function call(fn, arg) {
+    if (API) {
+      return fetch(API, { method: 'POST', body: JSON.stringify({ api: fn === 'resetVotes' ? 'reset' : 'results', key: arg }), credentials: 'omit' })
+        .then(function (r) { return r.json(); })
+        .then(function (res) { if (!res.ok) throw new Error(res.error); return res.data; });
+    }
+    return new Promise(function (resolve, reject) {
+      if (!DEMO) {
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](arg);
+        return;
+      }
+      if (fn === 'resetVotes') {
+        try { localStorage.removeItem('vote:demo-db'); localStorage.setItem('vote:demo-reset', '1'); } catch (e) {}
+      }
+      setTimeout(function () { resolve(demoResults()); }, 300);
+    });
+  }
+
+  function render(data) {
+    $('total').textContent = data.total;
+    $('total-label').textContent = plural(data.total, 'голос', 'голоса', 'голосов');
+    if (data.sheetUrl) { $('sheet-link').href = data.sheetUrl; $('sheet-link').hidden = false; }
+
+    var grid = $('grid');
+    grid.innerHTML = '';
+    data.nominations.forEach(function (nom, i) {
+      var card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = '<span class="eyebrow"></span><h3></h3><div class="rows"></div>';
+      card.querySelector('.eyebrow').textContent = 'Номинация ' + (i + 1);
+      card.querySelector('h3').textContent = nom.title;
+      var rowsBox = card.querySelector('.rows');
+
+      var rows = nom.results.filter(function (r) { return r.votes > 0; });
+      var max = rows.length ? rows[0].votes : 0;
+      var sum = rows.reduce(function (s, r) { return s + r.votes; }, 0);
+
+      if (!rows.length) {
+        rowsBox.innerHTML = '<p class="empty">Пока нет голосов</p>';
+      }
+      rows.forEach(function (r) {
+        var row = document.createElement('div');
+        row.className = 'row' + (r.votes === max ? ' lead' : '');
+        row.innerHTML = '<div class="row-top"><span class="row-name"></span><span class="row-votes"></span></div><div class="track"><i></i></div>';
+        row.querySelector('.row-name').textContent = r.name;
+        row.querySelector('.row-votes').textContent = r.votes + ' · ' + Math.round(r.votes / sum * 100) + '%';
+        row.querySelector('.track i').style.width = (r.votes / max * 100) + '%';
+        rowsBox.appendChild(row);
+      });
+      grid.appendChild(card);
+    });
+
+    var t = new Date();
+    $('updated').textContent = 'обновлено ' + t.toLocaleTimeString('ru-RU');
+    $('live').classList.remove('off');
+  }
+
+  function load() {
+    call('getResults', CFG.key).then(render).catch(function (err) {
+      $('updated').textContent = /доступа/.test(err && err.message) ? 'нет доступа: проверьте ссылку админки' : 'нет связи, пробую снова…';
+      $('live').classList.add('off');
+    });
+  }
+
+  // Ссылка и QR
+  document.title = CFG.title + ' — результаты';
+  $('title').textContent = CFG.title;
+  $('ov-title').textContent = CFG.title;
+  if (DEMO) $('demo').hidden = false;
+
+  if (CFG.voteUrl) {
+    $('share').hidden = false;
+    $('vote-link').href = CFG.voteUrl;
+    $('vote-link').textContent = CFG.voteUrl;
+    $('qr-small').src = qr(CFG.voteUrl, 300);
+    $('qr-big').src = qr(CFG.voteUrl, 900);
+    $('qr-download').href = qr(CFG.voteUrl, 1200);
+  }
+
+  function openQr() { $('overlay').hidden = false; }
+  $('qr-thumb').addEventListener('click', openQr);
+  $('qr-full').addEventListener('click', openQr);
+  $('overlay').addEventListener('click', function () { $('overlay').hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('overlay').hidden = true; });
+
+  $('copy').addEventListener('click', function () {
+    var btn = this;
+    function done() { btn.textContent = 'Скопировано'; setTimeout(function () { btn.textContent = 'Скопировать ссылку'; }, 1600); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = CFG.voteUrl;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(CFG.voteUrl).then(done, fallback);
+    } else fallback();
+  });
+
+  // Сброс: первое нажатие спрашивает подтверждение, второе — сбрасывает
+  var armed = null;
+  $('reset').addEventListener('click', function () {
+    var btn = this;
+    function idle() { btn.disabled = false; btn.textContent = 'Сбросить голоса'; btn.classList.remove('armed'); }
+    if (!armed) {
+      btn.textContent = 'Точно сбросить? Нажмите ещё раз';
+      btn.classList.add('armed');
+      armed = setTimeout(function () { armed = null; idle(); }, 4000);
+      return;
+    }
+    clearTimeout(armed);
+    armed = null;
+    btn.disabled = true;
+    btn.textContent = 'Сбрасываю…';
+    call('resetVotes', CFG.key).then(function (data) {
+      render(data);
+      btn.textContent = 'Голоса сброшены';
+    }, function () {
+      btn.textContent = 'Не получилось, попробуйте ещё раз';
+    }).then(function () { setTimeout(idle, 2500); });
+  });
+
+  load();
+  setInterval(load, 15000);
+})();
+</script>
+</body>
+</html>

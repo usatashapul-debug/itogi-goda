@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0c0b">
+<title>Голосование</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex">
+<script>window.__API__ = "https://script.google.com/macros/s/AKfycbxQ_LwBL0565xUacn2HXPO08JPzWrBZOyxS3BUwQNcL71ZZzX6muls5542dUf_Z1paihQ/exec";
+window.__CFG__ = {"title":"Итоги года","subtitle":"Выберите одного человека в каждой номинации","nominations":["Мистер / мисс обаяние","Генератор хорошего настроения","Человек «я сейчас всё сделаю»","Главный мотиватор","Самый надёжный человек команды","Самый разговорчивый сотрудник"],"names":["Сотрудник 1","Сотрудник 2","Сотрудник 3","Сотрудник 4","Сотрудник 5","Сотрудник 6"]};</script>
+<style>
+  :root {
+    --bg: #0d0c0b;
+    --line: rgba(244, 236, 224, .1);
+    --line-strong: rgba(244, 236, 224, .22);
+    --text: #f4eee5;
+    --muted: #9b9388;
+    --gold: #d8b97f;
+    --gold-soft: rgba(216, 185, 127, .1);
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); }
+  body {
+    min-height: 100vh; min-height: 100dvh;
+    color: var(--text); font-family: var(--sans);
+    background:
+      radial-gradient(90% 50% at 50% -8%, rgba(216, 185, 127, .16), transparent 70%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  .demo {
+    padding: 6px 12px; text-align: center;
+    font-size: 11px; letter-spacing: .04em; color: #17130d; background: var(--gold);
+  }
+
+  .app {
+    max-width: 480px; margin: 0 auto;
+    min-height: 100vh; min-height: 100dvh;
+    padding: calc(24px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column;
+  }
+  .screen { display: none; flex: 1; flex-direction: column; }
+  .screen.active { display: flex; animation: enter .5s cubic-bezier(.2, .7, .2, 1); }
+  @keyframes enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 500;
+    font-size: clamp(48px, 15vw, 64px); line-height: .95; letter-spacing: -.01em;
+  }
+  h2 {
+    font-family: var(--serif); font-weight: 500;
+    font-size: clamp(32px, 9.5vw, 40px); line-height: 1.04; letter-spacing: -.005em;
+  }
+  .lead { color: var(--muted); font-size: 16px; line-height: 1.55; }
+
+  .btn {
+    width: 100%; height: 58px; border-radius: 16px;
+    background: var(--gold); color: #17130d;
+    font-weight: 600; font-size: 16px; letter-spacing: .01em;
+    transition: transform .15s ease, opacity .2s ease;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn[disabled] { opacity: .55; cursor: default; }
+
+  /* Приветствие */
+  #intro { justify-content: space-between; text-align: center; }
+  .intro-mid { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 40px 0; }
+  .star { width: 34px; height: 34px; fill: none; stroke: var(--gold); stroke-width: 1.1; }
+  .rule { width: 48px; height: 1px; background: var(--gold); opacity: .6; }
+  .intro-bottom { display: flex; flex-direction: column; gap: 18px; }
+  .meta { color: var(--muted); font-size: 13px; letter-spacing: .02em; }
+
+  /* Шаг */
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 40px; }
+  .icon-btn {
+    width: 40px; height: 40px; margin-left: -10px; border-radius: 50%;
+    display: grid; place-items: center;
+  }
+  .icon-btn svg { width: 22px; height: 22px; fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+  .progress { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; margin-top: 10px; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .5s cubic-bezier(.2, .7, .2, 1); }
+  .head { display: flex; flex-direction: column; gap: 14px; padding: 36px 0 22px; }
+
+  .names { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+  .name {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    min-height: 60px; padding: 14px 2px; text-align: left;
+    border-bottom: 1px solid var(--line);
+    font-size: 17px; font-weight: 500;
+    transition: color .2s ease, background-color .2s ease;
+  }
+  .name:active { background: var(--gold-soft); }
+  .radio {
+    flex: none; width: 24px; height: 24px; border-radius: 50%;
+    border: 1.5px solid var(--line-strong);
+    display: grid; place-items: center;
+    transition: all .2s ease;
+  }
+  .radio svg { width: 14px; height: 14px; fill: none; stroke: #17130d; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+  .name.sel { color: var(--gold); }
+  .name.sel .radio { border-color: var(--gold); background: var(--gold); transform: scale(1.06); }
+  .name.sel .radio svg { opacity: 1; }
+
+  /* Проверка */
+  .picks { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+  .pick {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 16px 2px; text-align: left; border-bottom: 1px solid var(--line);
+  }
+  .pick:active { background: var(--gold-soft); }
+  .pick-text { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .pick-nom { font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+  .pick-name { font-family: var(--serif); font-size: 23px; font-weight: 600; line-height: 1.15; }
+  .pick svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .hint { color: var(--muted); font-size: 13px; padding: 14px 0 28px; }
+  .send-wrap { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+  .error { color: #e9a08a; font-size: 14px; line-height: 1.45; text-align: center; }
+
+  /* Спасибо */
+  #done { justify-content: center; align-items: center; text-align: center; gap: 26px; }
+  .check { width: 84px; height: 84px; fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .check circle { stroke-dasharray: 190; stroke-dashoffset: 190; animation: draw 1s .1s cubic-bezier(.6, 0, .2, 1) forwards; }
+  .check path { stroke-width: 2; stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .5s .8s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>Демо-режим: голоса сохраняются только в этом браузере</div>
+
+<main class="app">
+
+  <section class="screen active" id="intro">
+    <span class="eyebrow">Голосование</span>
+    <div class="intro-mid">
+      <svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2C21 14 26 19 38 20 26 21 21 26 20 38 19 26 14 21 2 20 14 19 19 14 20 2Z"/></svg>
+      <h1 id="title"></h1>
+      <div class="rule"></div>
+      <p class="lead" id="subtitle"></p>
+    </div>
+    <div class="intro-bottom">
+      <p class="meta" id="meta"></p>
+      <button class="btn" id="start" type="button">Начать</button>
+    </div>
+  </section>
+
+  <section class="screen" id="step">
+    <div class="bar">
+      <button class="icon-btn" id="step-back" type="button" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="progress"><i id="progress"></i></div>
+    <div class="head">
+      <span class="eyebrow" id="step-label"></span>
+      <h2 id="step-title"></h2>
+    </div>
+    <div class="names" id="names"></div>
+  </section>
+
+  <section class="screen" id="review">
+    <div class="bar">
+      <button class="icon-btn" id="review-back" type="button" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="count" id="review-count"></span>
+    </div>
+    <div class="progress"><i style="width:100%"></i></div>
+    <div class="head">
+      <span class="eyebrow">Почти готово</span>
+      <h2>Ваш выбор</h2>
+    </div>
+    <div class="picks" id="picks"></div>
+    <p class="hint">Чтобы изменить, нажмите на строку</p>
+    <div class="send-wrap">
+      <button class="btn" id="send" type="button">Отправить голос</button>
+      <p class="error" id="error" hidden></p>
+    </div>
+  </section>
+
+  <section class="screen" id="done">
+    <svg class="check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M21 33l7.5 7.5L44 25"/></svg>
+    <h1>Спасибо!</h1>
+    <p class="lead" id="done-text">Ваш голос учтён.<br>Победителей объявим совсем скоро.</p>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  // window.__API__ — адрес скрипта, когда страница лежит на отдельном сайте (папка site/)
+  var API = window.__API__ || '';
+  var DEMO = !API && !(window.google && google.script && google.script.run);
+
+  // Конфиг приходит с сервера; ниже — только для предпросмотра на компьютере
+  var CFG = window.__CFG__ || {
+    title: 'Итоги года',
+    subtitle: 'Выберите одного человека в каждой номинации',
+    nominations: [
+      'Мистер / мисс обаяние',
+      'Генератор хорошего настроения',
+      'Человек «я сейчас всё сделаю»',
+      'Главный мотиватор',
+      'Самый надёжный человек команды',
+      'Самый разговорчивый сотрудник'
+    ],
+    names: ['Алина К.', 'Артём Б.', 'Виктория Л.', 'Дамир А.', 'Екатерина О.', 'Мадина С.', 'Никита К.', 'Сабина Ю.']
+  };
+
+  var N, names, VOTED_KEY, picks;
+  function setup(cfg) {
+    CFG = cfg;
+    N = CFG.nominations.length;
+    names = CFG.names.slice().sort(function (a, b) { return a.localeCompare(b, 'ru'); });
+    VOTED_KEY = 'vote:done:' + CFG.title + ':' + (CFG.round || '1');
+    picks = CFG.nominations.map(function () { return null; });
+  }
+  setup(CFG);
+  var CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var ARROW = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+
+  function $(id) { return document.getElementById(id); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function plural(n, one, few, many) {
+    var m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
+
+  // Запрос без cookies Google: работает при любом количестве аккаунтов в браузере
+  function api(body) {
+    return fetch(API, { method: 'POST', body: JSON.stringify(body), credentials: 'omit' })
+      .then(function (r) { return r.json(); })
+      .then(function (res) { if (!res.ok) throw new Error(res.error); return res.data; });
+  }
+
+  function call(fn, arg) {
+    if (API) return api({ api: fn, device: arg.device, picks: arg.picks });
+    return new Promise(function (resolve, reject) {
+      if (!DEMO) {
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](arg);
+        return;
+      }
+      setTimeout(function () {
+        var db = JSON.parse(lsGet('vote:demo-db') || '[]');
+        db.push({ device: arg.device, picks: arg.picks });
+        lsSet('vote:demo-db', JSON.stringify(db));
+        resolve(true);
+      }, 700);
+    });
+  }
+
+  var device = lsGet('vote:device');
+  if (!device) {
+    device = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    lsSet('vote:device', device);
+  }
+
+  var current = 0;
+  var editing = false;
+  var busy = false;
+
+  function show(id) {
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
+    void document.body.offsetWidth;
+    $(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function renderStep(i) {
+    current = i;
+    $('count').textContent = (i + 1) + ' / ' + N;
+    $('progress').style.width = (i / N * 100) + '%';
+    $('step-label').textContent = 'Номинация ' + (i + 1);
+    $('step-title').textContent = CFG.nominations[i];
+
+    var box = $('names');
+    box.innerHTML = '';
+    names.forEach(function (name) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'name' + (picks[i] === name ? ' sel' : '');
+      var label = document.createElement('span');
+      label.textContent = name;
+      var radio = document.createElement('i');
+      radio.className = 'radio';
+      radio.innerHTML = CHECK;
+      b.appendChild(label);
+      b.appendChild(radio);
+      b.addEventListener('click', function () { choose(name, b); });
+      box.appendChild(b);
+    });
+    show('step');
+    requestAnimationFrame(function () { $('progress').style.width = ((i + 1) / N * 100) + '%'; });
+  }
+
+  function choose(name, el) {
+    if (busy) return;
+    busy = true;
+    picks[current] = name;
+    var all = $('names').children;
+    for (var k = 0; k < all.length; k++) all[k].classList.remove('sel');
+    el.classList.add('sel');
+    setTimeout(function () {
+      busy = false;
+      if (editing || current === N - 1) { editing = false; renderReview(); }
+      else renderStep(current + 1);
+    }, 340);
+  }
+
+  function renderReview() {
+    $('review-count').textContent = N + ' / ' + N;
+    var box = $('picks');
+    box.innerHTML = '';
+    CFG.nominations.forEach(function (nom, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pick';
+      var text = document.createElement('span');
+      text.className = 'pick-text';
+      var n = document.createElement('span');
+      n.className = 'pick-nom';
+      n.textContent = nom;
+      var v = document.createElement('span');
+      v.className = 'pick-name';
+      v.textContent = picks[i];
+      text.appendChild(n);
+      text.appendChild(v);
+      b.appendChild(text);
+      b.insertAdjacentHTML('beforeend', ARROW);
+      b.addEventListener('click', function () { editing = true; renderStep(i); });
+      box.appendChild(b);
+    });
+    $('error').hidden = true;
+    show('review');
+  }
+
+  $('start').addEventListener('click', function () { renderStep(0); });
+
+  $('step-back').addEventListener('click', function () {
+    if (editing) { editing = false; renderReview(); }
+    else if (current === 0) show('intro');
+    else renderStep(current - 1);
+  });
+
+  $('review-back').addEventListener('click', function () { renderStep(N - 1); });
+
+  $('send').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = 'Отправляем…';
+    $('error').hidden = true;
+    call('vote', { device: device, picks: picks }).then(function () {
+      lsSet(VOTED_KEY, '1');
+      show('done');
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = 'Отправить голос';
+      $('error').textContent = 'Не получилось отправить. Проверьте интернет и попробуйте ещё раз.';
+      $('error').hidden = false;
+    });
+  });
+
+  // Старт
+  function intro() {
+    document.title = CFG.title;
+    $('title').textContent = CFG.title;
+    $('subtitle').textContent = CFG.subtitle;
+    $('meta').textContent = N + ' ' + plural(N, 'номинация', 'номинации', 'номинаций') + ' · меньше минуты';
+    if (lsGet(VOTED_KEY)) {
+      $('done-text').innerHTML = 'Вы уже проголосовали с этого телефона.<br>Победителей объявим совсем скоро.';
+      show('done');
+    }
+  }
+  intro();
+  if (DEMO) $('demo').hidden = false;
+
+  // На отдельном сайте свежие номинации, имена и номер раунда берём у скрипта
+  if (API) {
+    var start = $('start');
+    start.disabled = true;
+    start.textContent = 'Загружаем…';
+    (function loadConfig(tries) {
+      api({ api: 'config' }).then(function (cfg) {
+        setup(cfg);
+        intro();
+        start.disabled = false;
+        start.textContent = 'Начать';
+      }).catch(function () {
+        if (tries < 3) setTimeout(function () { loadConfig(tries + 1); }, 1500);
+        else start.textContent = 'Нет связи. Обновите страницу';
+      });
+    })(1);
+  }
+})();
+</script>
+</body>
+</html>
